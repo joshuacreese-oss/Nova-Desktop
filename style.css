@@ -1,17 +1,17 @@
 
 /* =========================================================
-   NOVA V20 — FUTURISTIC AI WORKSTATION
-   Responsive desktop + mobile interface
+   NOVA V21 — HEXAGONAL HOLOGRAPHIC AI WORKSTATION
+   Full desktop + mobile interface
 ========================================================= */
 
 :root {
-  --background: #050914;
-  --panel: #0a1424;
-  --panel-light: #0d1d30;
-  --border: rgba(72, 171, 218, .17);
-  --cyan: #36d9ff;
-  --blue: #168cff;
-  --text: #e8f5ff;
+  --background: #030812;
+  --panel: #081525;
+  --panel-light: #0c2034;
+  --border: rgba(48, 190, 235, .2);
+  --cyan: #35e3ff;
+  --blue: #167cff;
+  --text: #e8f7ff;
   --muted: #7893aa;
   --green: #36e6b1;
 }
@@ -56,9 +56,9 @@ input:focus-visible {
   display: flex;
   min-height: 100vh;
   background:
-    radial-gradient(ellipse at 75% 15%, #07304b55, transparent 40%),
-    radial-gradient(ellipse at 40% 90%, #06305233, transparent 50%),
-    var(--background);
+    radial-gradient(ellipse at 72% 15%, #06385844, transparent 42%),
+    radial-gradient(ellipse at 30% 85%, #052a4933, transparent 45%),
+    linear-gradient(135deg, #030812, #061222 55%, #030914);
 }
 
 /* =========================================================
@@ -72,7 +72,7 @@ input:focus-visible {
   padding: 25px 17px;
   display: flex;
   flex-direction: column;
-  background: rgba(5, 13, 27, .96);
+  background: rgba(3, 10, 22, .97);
   border-right: 1px solid var(--border);
   position: relative;
   z-index: 10;
@@ -91,13 +91,13 @@ input:focus-visible {
   height: 44px;
   display: grid;
   place-items: center;
-  border-radius: 13px;
+  border-radius: 12px;
   font-size: 23px;
   font-weight: 800;
   color: white;
-  background: linear-gradient(135deg, #0b9cc6, #07518b);
-  border: 1px solid #36d9ff;
-  box-shadow: 0 0 25px #00cfff35;
+  background: linear-gradient(135deg, #09b8e5, #07518b);
+  border: 1px solid var(--cyan);
+  box-shadow: 0 0 25px #00cfff45;
 }
 
 .brand-text h1 {
@@ -120,7 +120,7 @@ input:focus-visible {
   color: #dffaff;
   background: linear-gradient(110deg, #075b82, #087da5);
   border: 1px solid #24bce7;
-  border-radius: 9px;
+  border-radius: 8px;
   font-size: 12px;
   transition: .2s;
   box-shadow: 0 5px 20px #008cff18;
@@ -133,7 +133,7 @@ input:focus-visible {
 
 .new-chat:hover {
   background: linear-gradient(110deg, #087ba8, #079ac5);
-  box-shadow: 0 0 22px #00cfff35;
+  box-shadow: 0 0 22px #00cfff45;
   transform: translateY(-1px);
 }
 
@@ -160,7 +160,7 @@ input:focus-visible {
   color: #89a7bc;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 7px;
   text-align: left;
   font-size: 12px;
   transition: .2s;
@@ -175,6 +175,7 @@ input:focus-visible {
   color: #9ceeff;
   background: linear-gradient(90deg, #0a3450, #0b2033);
   border-color: #146080;
+  box-shadow: inset 3px 0 var(--cyan);
 }
 
 .side-icon {
@@ -193,7 +194,7 @@ input:focus-visible {
   margin-bottom: 20px;
   background: linear-gradient(135deg, #0c263b, #091827);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 9px;
 }
 
 .system-card-top {
@@ -242,7 +243,7 @@ input:focus-visible {
   height: 36px;
   display: grid;
   place-items: center;
-  border-radius: 10px;
+  border-radius: 9px;
   background: linear-gradient(135deg, #087b9e, #06314d);
   border: 1px solid #20bce5;
 }
@@ -292,9 +293,9 @@ input:focus-visible {
   justify-content: space-between;
   align-items: center;
   padding: 0 35px;
-  background: rgba(5, 13, 27, .72);
+  background: rgba(3, 11, 23, .8);
   border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(15px);
+  backdrop-filter: blur(18px);
 }
 
 .topbar-left,
@@ -360,11 +361,23 @@ input:focus-visible {
   padding: 30px 35px;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 75% 50%, #0877a522, transparent 45%),
+    radial-gradient(ellipse at 75% 50%, #0877a533, transparent 48%),
     linear-gradient(115deg, #0b1a2c, #071323);
   border: 1px solid var(--border);
-  border-radius: 17px;
-  box-shadow: 0 15px 50px #00000025;
+  border-radius: 14px;
+  box-shadow: 0 15px 50px #00000035;
+}
+
+.welcome::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 49.9%, #35dfff08 50%, transparent 50.1%),
+    linear-gradient(0deg, transparent 49.9%, #35dfff08 50%, transparent 50.1%);
+  background-size: 45px 45px;
+  mask-image: linear-gradient(90deg, transparent, black);
 }
 
 .welcome-text {
@@ -391,7 +404,7 @@ input:focus-visible {
 
 .welcome h2 span {
   color: var(--cyan);
-  text-shadow: 0 0 22px #00bfff45;
+  text-shadow: 0 0 22px #00bfff65;
 }
 
 .welcome p {
@@ -401,26 +414,30 @@ input:focus-visible {
   line-height: 1.7;
 }
 
-.core-stage {
-  height: 220px;
-  display: grid;
-  place-items: center;
-  perspective: 800px;
-}
-
 /* =========================================================
-   HOLOGRAPHIC CORE
+   V21 HEXAGONAL ENERGY CORE
 ========================================================= */
 
+.core-stage {
+  height: 240px;
+  display: grid;
+  place-items: center;
+  perspective: 900px;
+  position: relative;
+}
+
 .orb {
-  width: 185px;
-  height: 185px;
+  width: 205px;
+  height: 205px;
   position: relative;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  filter: drop-shadow(0 0 25px #00cfff44);
+  isolation: isolate;
+  filter: drop-shadow(0 0 24px #00cfff40);
+  animation: coreFloat 5s ease-in-out infinite;
 }
+
+/* Keep existing orbital elements compatible */
 
 .orb-ring {
   position: absolute;
@@ -429,6 +446,7 @@ input:focus-visible {
   box-shadow:
     0 0 12px #00cfff55,
     inset 0 0 12px #00cfff22;
+  pointer-events: none;
 }
 
 .ring-one {
@@ -436,76 +454,200 @@ input:focus-visible {
   height: 100%;
   border-top: 2px solid #a6f7ff;
   border-bottom: 2px solid #167bba;
-  animation: rotate 12s linear infinite;
-}
-
-.ring-two {
-  width: 82%;
-  height: 82%;
-  border-left: 2px solid #a0f5ff;
-  border-right: 2px solid #167bba;
-  animation: rotateReverse 9s linear infinite;
-}
-
-.ring-three {
-  width: 65%;
-  height: 65%;
-  border-style: dashed;
-  border-color: #39d9ff;
   animation: rotate 18s linear infinite;
 }
 
-.orb-inner {
-  width: 47%;
-  height: 47%;
+.ring-two {
+  width: 88%;
+  height: 88%;
+  border-left: 2px solid #a0f5ff;
+  border-right: 2px solid #167bba;
+  animation: rotateReverse 13s linear infinite;
+}
+
+.ring-three {
+  width: 75%;
+  height: 75%;
+  border-style: dashed;
+  border-color: #39d9ff;
+  animation: rotate 25s linear infinite;
+}
+
+/* Grid behind the hexagon */
+
+.core-grid {
+  position: absolute;
+  width: 110%;
+  height: 110%;
+  border-radius: 50%;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0,
+      transparent 17px,
+      #2bdfff12 18px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 17px,
+      #2bdfff12 18px
+    );
+  mask-image: radial-gradient(circle, black 20%, transparent 72%);
+  animation: gridPulse 4s ease-in-out infinite alternate;
+}
+
+/* Hexagon shell */
+
+.hex-shell {
+  position: absolute;
+  width: 75%;
+  height: 75%;
+  display: grid;
+  place-items: center;
+  clip-path: polygon(
+    25% 4%,
+    75% 4%,
+    100% 50%,
+    75% 96%,
+    25% 96%,
+    0 50%
+  );
+  background: linear-gradient(145deg, #7df4ff, #0875bc 55%, #164a86);
+  filter: drop-shadow(0 0 12px #00d9ff);
+}
+
+.hex-shell::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  clip-path: inherit;
+  background: linear-gradient(145deg, #0b314d, #06172b);
+}
+
+.hex-shell.outer {
+  width: 84%;
+  height: 84%;
+  opacity: .9;
+  animation: hexRotate 25s linear infinite;
+}
+
+.hex-shell.middle {
+  width: 72%;
+  height: 72%;
+  background: linear-gradient(145deg, #c1ffff, #10c6ed, #07529b);
+  animation: hexRotateReverse 17s linear infinite;
+}
+
+.hex-shell.inner {
+  width: 57%;
+  height: 57%;
+  background: linear-gradient(145deg, #d8ffff, #23d9ff, #0877bc);
+  filter: drop-shadow(0 0 20px #00dfff);
+  animation: hexPulse 2.5s ease-in-out infinite alternate;
+}
+
+/* Inner hexagon reactor */
+
+.hex-reactor {
+  width: 76%;
+  height: 76%;
   position: relative;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    #b8faff 0%,
-    #24c8f5 20%,
-    #0872ad 48%,
-    #031b35 78%
+  clip-path: polygon(
+    25% 4%,
+    75% 4%,
+    100% 50%,
+    75% 96%,
+    25% 96%,
+    0 50%
   );
-  box-shadow:
-    0 0 25px #00cfff,
-    0 0 65px #008cff88,
-    inset 0 0 25px #d3ffff;
-  animation: corePulse 3s ease-in-out infinite alternate;
+  background: radial-gradient(circle, #b9ffff, #20bfe9 35%, #07518e 75%);
+  box-shadow: 0 0 30px #00dfff;
 }
 
-.orb-core {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: #e3ffff;
-  filter: blur(9px);
+.reactor-layer {
+  position: absolute;
+  width: 70%;
+  height: 70%;
+  border: 1px solid #d5ffff;
+  clip-path: polygon(
+    25% 4%,
+    75% 4%,
+    100% 50%,
+    75% 96%,
+    25% 96%,
+    0 50%
+  );
+}
+
+.layer-one {
+  width: 95%;
+  height: 95%;
+  animation: hexRotate 10s linear infinite;
+}
+
+.layer-two {
+  width: 72%;
+  height: 72%;
+  border-width: 2px;
+  animation: hexRotateReverse 7s linear infinite;
+}
+
+.layer-three {
+  width: 45%;
+  height: 45%;
+  background: #d8ffff;
+  box-shadow: 0 0 25px #ffffff;
+  animation: reactorPulse 2s ease-in-out infinite alternate;
+}
+
+.core-crosshair {
+  position: absolute;
+  width: 120%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #9ffaff, transparent);
+  box-shadow: 0 0 10px #00dfff;
+}
+
+.core-crosshair::after {
+  content: "";
+  position: absolute;
+  width: 1px;
+  height: 120px;
+  top: -60px;
+  left: 50%;
+  background: linear-gradient(180deg, transparent, #9ffaff, transparent);
 }
 
 .core-glow {
   position: absolute;
-  width: 100%;
-  height: 100%;
+  width: 70%;
+  height: 70%;
   border-radius: 50%;
   background: #00d9ff;
-  filter: blur(30px);
-  opacity: .35;
+  filter: blur(45px);
+  opacity: .3;
+  z-index: -1;
+  animation: glowPulse 3s ease-in-out infinite alternate;
 }
 
 .orbit-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   position: absolute;
-  top: 8px;
+  top: 5px;
   left: 50%;
   border-radius: 50%;
   background: white;
   box-shadow: 0 0 15px var(--cyan);
   animation: rotate 12s linear infinite;
-  transform-origin: 0 88px;
+  transform-origin: 0 97px;
+  z-index: 5;
 }
+
+/* Core animations */
 
 @keyframes rotate {
   from { transform: rotate(0deg); }
@@ -517,15 +659,39 @@ input:focus-visible {
   to { transform: rotate(0deg); }
 }
 
-@keyframes corePulse {
-  from {
-    transform: scale(.96);
-    box-shadow: 0 0 25px #00cfff;
-  }
-  to {
-    transform: scale(1.05);
-    box-shadow: 0 0 45px #00cfff, 0 0 80px #008cff88;
-  }
+@keyframes hexRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes hexRotateReverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes hexPulse {
+  from { transform: scale(.95); filter: brightness(.9); }
+  to { transform: scale(1.05); filter: brightness(1.35); }
+}
+
+@keyframes reactorPulse {
+  from { opacity: .65; transform: scale(.85); }
+  to { opacity: 1; transform: scale(1.1); }
+}
+
+@keyframes glowPulse {
+  from { opacity: .2; transform: scale(.85); }
+  to { opacity: .5; transform: scale(1.15); }
+}
+
+@keyframes gridPulse {
+  from { opacity: .35; }
+  to { opacity: .85; }
+}
+
+@keyframes coreFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
 }
 
 /* =========================================================
@@ -612,9 +778,9 @@ input:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 15px;
-  background: rgba(7, 19, 34, .85);
+  background: rgba(5, 16, 30, .9);
   border: 1px solid var(--border);
-  border-radius: 13px;
+  border-radius: 10px;
   box-shadow: inset 0 0 35px #007da510;
 }
 
@@ -639,7 +805,7 @@ input:focus-visible {
   align-self: flex-start;
   margin-right: auto;
   background: linear-gradient(120deg, #102a40, #0b2034);
-  border-radius: 12px 12px 12px 3px;
+  border-radius: 10px 10px 10px 3px;
 }
 
 .user,
@@ -648,7 +814,7 @@ input:focus-visible {
   margin-left: auto;
   background: linear-gradient(120deg, #073e5d, #075174);
   border-color: #087ba3;
-  border-radius: 12px 12px 3px 12px;
+  border-radius: 10px 10px 3px 10px;
 }
 
 .message strong {
@@ -663,6 +829,17 @@ input:focus-visible {
   margin: 0;
 }
 
+.typing {
+  color: var(--cyan);
+  opacity: .8;
+}
+
+.source-link {
+  color: #65dfff;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
 /* =========================================================
    MESSAGE COMPOSER
 ========================================================= */
@@ -671,7 +848,7 @@ input:focus-visible {
   width: 100%;
   margin-top: auto;
   padding: 20px 45px 25px;
-  background: linear-gradient(180deg, transparent, #050b16 35%);
+  background: linear-gradient(180deg, transparent, #030914 35%);
 }
 
 .composer-inner {
@@ -691,7 +868,7 @@ input:focus-visible {
   color: #9bdcf0;
   background: #0b2034;
   border: 1px solid #19445d;
-  border-radius: 7px;
+  border-radius: 6px;
   font-size: 11px;
   transition: .2s;
 }
@@ -707,16 +884,16 @@ input:focus-visible {
   align-items: center;
   gap: 10px;
   padding: 8px;
-  background: #0b1929;
+  background: #081727;
   border: 1px solid #1b607c;
-  border-radius: 12px;
+  border-radius: 10px;
   box-shadow: 0 0 25px #00aaff12;
   transition: .2s;
 }
 
 .input-row:focus-within {
   border-color: #28c9ef;
-  box-shadow: 0 0 25px #00aaff20;
+  box-shadow: 0 0 25px #00aaff25;
 }
 
 .input-row input {
@@ -741,7 +918,7 @@ input:focus-visible {
   color: white;
   background: linear-gradient(135deg, #087da5, #0860a4);
   border: 1px solid #31c9ed;
-  border-radius: 9px;
+  border-radius: 8px;
   font-size: 17px;
   transition: .2s;
 }
@@ -800,7 +977,7 @@ input:focus-visible {
   color: #9ceeff;
   background: #0b2034;
   border: 1px solid #1b607c;
-  border-radius: 8px;
+  border-radius: 7px;
   font-size: 11px;
   transition: .2s;
 }
@@ -823,7 +1000,7 @@ input:focus-visible {
   padding: 20px;
   background: linear-gradient(145deg, #0c1b2d, #081525);
   border: 1px solid var(--border);
-  border-radius: 13px;
+  border-radius: 10px;
   box-shadow: 0 12px 35px #00000020;
 }
 
@@ -842,7 +1019,7 @@ input:focus-visible {
   color: var(--cyan);
   background: #0b3450;
   border: 1px solid #176080;
-  border-radius: 10px;
+  border-radius: 8px;
   font-size: 17px;
 }
 
@@ -871,7 +1048,7 @@ input:focus-visible {
   text-align: center;
   background: #091e33;
   border: 1px dashed #1684a9;
-  border-radius: 10px;
+  border-radius: 8px;
   cursor: pointer;
   transition: .2s;
 }
@@ -910,7 +1087,7 @@ input:focus-visible {
   color: #a8ddeb;
   background: #09263a;
   border: 1px solid #18516a;
-  border-radius: 7px;
+  border-radius: 6px;
   font-size: 11px;
   overflow-wrap: anywhere;
 }
@@ -936,7 +1113,7 @@ input:focus-visible {
   color: white;
   background: #071a2b;
   border: 1px solid #18516a;
-  border-radius: 7px;
+  border-radius: 6px;
   outline: none;
   font-size: 11px;
 }
@@ -959,7 +1136,7 @@ input:focus-visible {
   color: #a9efff;
   background: #09263a;
   border: 1px solid #18516a;
-  border-radius: 7px;
+  border-radius: 6px;
   font-size: 11px;
   transition: .2s;
 }
@@ -986,7 +1163,7 @@ input:focus-visible {
   margin-bottom: 15px;
   background: #061321;
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: 8px;
 }
 
 .notebook-welcome {
@@ -1010,7 +1187,7 @@ input:focus-visible {
   color: white;
   background: #087da5;
   border: 1px solid #31c9ed;
-  border-radius: 8px;
+  border-radius: 7px;
   font-size: 16px;
 }
 
@@ -1047,7 +1224,7 @@ input:focus-visible {
   color: #83aebe;
   background: #061a2b;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 7px;
   font-size: 11px;
   line-height: 1.7;
   white-space: pre-wrap;
@@ -1091,8 +1268,8 @@ input:focus-visible {
   }
 
   .orb {
-    width: 165px;
-    height: 165px;
+    width: 175px;
+    height: 175px;
   }
 
   .notebook-content {
@@ -1114,13 +1291,11 @@ input:focus-visible {
 ========================================================= */
 
 @media (max-width: 700px) {
-
   .app {
     display: flex;
     flex-direction: column;
   }
 
-  /* Compact navigation stays visible on phones */
   .sidebar {
     width: 100%;
     min-width: 0;
@@ -1215,7 +1390,7 @@ input:focus-visible {
     grid-template-columns: 1fr 110px;
     grid-template-rows: auto auto;
     padding: 20px 15px;
-    border-radius: 12px;
+    border-radius: 10px;
   }
 
   .core-label {
@@ -1233,21 +1408,16 @@ input:focus-visible {
   }
 
   .core-stage {
-    height: 140px;
+    height: 145px;
   }
 
   .orb {
-    width: 105px;
-    height: 105px;
+    width: 125px;
+    height: 125px;
   }
 
   .orbit-dot {
-    transform-origin: 0 51px;
-  }
-
-  .orb-core {
-    width: 20px;
-    height: 20px;
+    transform-origin: 0 60px;
   }
 
   .core-status {
@@ -1290,6 +1460,10 @@ input:focus-visible {
     padding: 12px 12px 18px;
   }
 
+  .tools {
+    flex-wrap: wrap;
+  }
+
   .input-row {
     gap: 5px;
     padding: 5px;
@@ -1311,6 +1485,7 @@ input:focus-visible {
   }
 
   /* Notebook mobile */
+
   .notebook-content {
     padding: 20px 12px;
   }
@@ -1358,12 +1533,12 @@ input:focus-visible {
   }
 
   .core-stage {
-    height: 125px;
+    height: 135px;
   }
 
   .orb {
-    width: 110px;
-    height: 110px;
+    width: 120px;
+    height: 120px;
   }
 
   .core-status {
@@ -1397,3 +1572,4 @@ input:focus-visible {
     transition-duration: .01ms !important;
   }
 }
+
