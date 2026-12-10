@@ -4,9 +4,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#050b16">
+  <meta name="theme-color" content="#040914">
   <meta name="description" content="NOVA Personal AI Workstation">
-  <title>NOVA — AI Workstation</title>
+  <title>NOVA — Intelligence System</title>
 
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.json">
@@ -21,14 +21,17 @@
   <aside class="sidebar">
 
     <div class="brand">
-      <div class="logo">N</div>
+      <div class="logo">
+        <span>N</span>
+      </div>
+
       <div class="brand-text">
         <h1>NOVA</h1>
-        <span>INTELLIGENCE SYSTEM</span>
+        <span>ADVANCED INTELLIGENCE</span>
       </div>
     </div>
 
-    <button id="newChat" class="new-chat">
+    <button id="newChat" class="new-chat" type="button">
       <span>＋</span> New conversation
     </button>
 
@@ -46,7 +49,7 @@
       </button>
 
       <div class="side-item">
-        <span class="side-icon">◉</span>
+        <span class="side-icon">◎</span>
         Memory
       </div>
 
@@ -56,31 +59,35 @@
       </div>
 
       <div class="side-item">
-        <span class="side-icon">◇</span>
+        <span class="side-icon">⬡</span>
         Holographic Lab
       </div>
     </div>
 
     <div class="sidebar-bottom">
+
       <div class="system-card">
         <div class="system-card-top">
           <span class="system-light"></span>
           SYSTEM STATUS
         </div>
+
         <strong>Operational</strong>
-        <small>NOVA V19 · Personal AI</small>
+        <small>NOVA V21 · AI WORKSTATION</small>
       </div>
 
       <div class="profile">
         <div class="avatar">N</div>
+
         <div class="profile-info">
           <strong>NOVA AI</strong>
-          <small>Personal assistant</small>
+          <small>Personal intelligence</small>
         </div>
+
         <span class="profile-indicator"></span>
       </div>
-    </div>
 
+    </div>
   </aside>
 
 
@@ -88,11 +95,13 @@
   <main id="chatWorkspace" class="workspace">
 
     <header class="topbar">
+
       <div class="topbar-left">
         <span class="mobile-brand">NOVA</span>
+
         <div class="page-indicator">
           <span class="indicator-dot"></span>
-          AI WORKSPACE
+          INTELLIGENCE TERMINAL
         </div>
       </div>
 
@@ -102,58 +111,93 @@
           SYSTEM ONLINE
         </div>
       </div>
+
     </header>
 
 
     <div class="workspace-content">
 
-      <!-- WELCOME / CORE -->
+      <!-- INTELLIGENCE CORE -->
       <section class="welcome">
 
         <div class="welcome-text">
+
           <div class="core-label">
             <span class="indicator-dot"></span>
-            NOVA INTELLIGENCE CORE
+            NEURAL INTERFACE / 01
           </div>
 
-          <h2>Your intelligence.<br>
-            <span>Your command.</span>
+          <h2>
+            Intelligence<br>
+            <span>at your command.</span>
           </h2>
 
           <p>
-            Your personal AI workstation is ready.
-            What would you like to work on?
+            Your personal AI system is ready.
+            What would you like to accomplish?
           </p>
+
         </div>
 
+
+        <!-- HEXAGONAL NOVA CORE -->
         <div class="core-stage">
-          <div class="orb">
+
+          <div class="orb hex-core">
+
+            <div class="core-grid"></div>
+
             <div class="orb-ring ring-one"></div>
             <div class="orb-ring ring-two"></div>
             <div class="orb-ring ring-three"></div>
 
+            <div class="hex-shell hex-outer"></div>
+            <div class="hex-shell hex-middle"></div>
+            <div class="hex-shell hex-inner"></div>
+
             <div class="orb-inner">
-              <div class="orb-core"></div>
-              <div class="core-glow"></div>
+
+              <div class="hex-reactor">
+
+                <div class="reactor-layer layer-one"></div>
+                <div class="reactor-layer layer-two"></div>
+                <div class="reactor-layer layer-three"></div>
+
+                <div class="orb-core"></div>
+                <div class="core-glow"></div>
+
+              </div>
+
             </div>
 
             <div class="orbit-dot"></div>
+
+            <div class="core-crosshair crosshair-top"></div>
+            <div class="core-crosshair crosshair-bottom"></div>
+
           </div>
+
         </div>
 
+
+        <!-- CORE INFORMATION -->
         <div class="core-status">
+
           <div class="status-item">
             <span>CORE</span>
             <strong>ACTIVE</strong>
           </div>
+
           <div class="status-item">
             <span>NETWORK</span>
             <strong>CONNECTED</strong>
           </div>
+
           <div class="status-item">
             <span>AI ENGINE</span>
             <strong>READY</strong>
           </div>
+
         </div>
 
       </section>
@@ -163,8 +207,9 @@
       <section class="chat-section">
 
         <div class="section-heading">
+
           <div>
-            <span class="section-kicker">YOUR WORKSPACE</span>
+            <span class="section-kicker">COMMUNICATION INTERFACE</span>
             <h3>Conversation</h3>
           </div>
 
@@ -172,16 +217,20 @@
             <span class="indicator-dot"></span>
             LIVE SESSION
           </span>
+
         </div>
 
         <section id="chat" class="chat">
+
           <div class="message bot">
             <strong>NOVA</strong>
+
             <p>
               Hello. I'm NOVA, your personal AI assistant.
               What would you like to explore today?
             </p>
           </div>
+
         </section>
 
       </section>
@@ -195,6 +244,7 @@
       <div class="composer-inner">
 
         <div class="tools">
+
           <button id="voiceBtn" type="button">
             🎙 Voice
           </button>
@@ -209,24 +259,33 @@
             accept="image/*"
             hidden
           >
+
         </div>
 
+
         <div class="input-row">
+
           <input
             id="prompt"
             type="text"
-            placeholder="Message NOVA..."
+            placeholder="Transmit a message to NOVA..."
             autocomplete="off"
           >
 
-          <button id="sendBtn" type="button" aria-label="Send message">
+          <button
+            id="sendBtn"
+            type="button"
+            aria-label="Send message"
+          >
             ➤
           </button>
+
         </div>
+
 
         <div class="composer-footer">
           <span>NOVA ARTIFICIAL INTELLIGENCE</span>
-          <span>POWERED BY YOUR PERSONAL SYSTEM</span>
+          <span>PERSONAL INTELLIGENCE SYSTEM / V21</span>
         </div>
 
       </div>
@@ -240,8 +299,10 @@
   <main id="notebookWorkspace" class="workspace notebook-workspace" hidden>
 
     <header class="topbar">
+
       <div class="topbar-left">
         <span class="mobile-brand">NOVA</span>
+
         <div class="page-indicator">
           <span class="indicator-dot"></span>
           KNOWLEDGE SYSTEM
@@ -249,26 +310,33 @@
       </div>
 
       <div class="topbar-right">
-        <button id="backToChatBtn" type="button" class="back-button">
+        <button
+          id="backToChatBtn"
+          type="button"
+          class="back-button"
+        >
           ← Return to Chat
         </button>
       </div>
+
     </header>
 
 
     <div class="notebook-content">
 
       <section class="notebook-header">
+
         <div class="core-label">
           <span class="indicator-dot"></span>
-          NOVA KNOWLEDGE SYSTEM
+          KNOWLEDGE INTERFACE / 02
         </div>
 
         <h2>NOVA Notebook</h2>
+
         <p>
-          Your personal research, document analysis
-          and learning workspace.
+          Research, document intelligence and knowledge exploration.
         </p>
+
       </section>
 
 
@@ -278,18 +346,23 @@
         <div class="notebook-panel">
 
           <div class="panel-heading">
+
             <div class="panel-icon">▤</div>
+
             <div>
               <h3>Sources</h3>
               <p>Your collected documents</p>
             </div>
+
           </div>
+
 
           <label for="notebookFileInput" class="upload-area">
             <span class="upload-icon">＋</span>
             <strong>Add documents</strong>
-            <small>Upload PDF, TXT or Markdown files</small>
+            <small>PDF, TXT or Markdown files</small>
           </label>
+
 
           <input
             type="file"
@@ -299,13 +372,16 @@
             hidden
           >
 
+
           <div id="notebookSources">
             <p class="empty-state">
               Your sources will appear here.
             </p>
           </div>
 
+
           <div class="web-source">
+
             <h4>Internet research</h4>
 
             <input
@@ -317,6 +393,7 @@
             <button id="addWebSourceBtn" type="button">
               Add web source
             </button>
+
           </div>
 
         </div>
@@ -326,24 +403,33 @@
         <div class="notebook-panel notebook-chat-panel">
 
           <div class="panel-heading">
+
             <div class="panel-icon">◈</div>
+
             <div>
               <h3>Notebook AI</h3>
               <p>Explore your collected knowledge</p>
             </div>
+
           </div>
 
+
           <div id="notebookChat" class="notebook-chat">
+
             <div class="notebook-welcome">
               <strong>NOVA</strong>
+
               <p>
                 Upload your sources to begin exploring
                 your knowledge.
               </p>
             </div>
+
           </div>
 
+
           <div class="notebook-input-row">
+
             <input
               id="notebookPrompt"
               type="text"
@@ -353,6 +439,7 @@
             <button id="notebookSendBtn" type="button">
               ➤
             </button>
+
           </div>
 
         </div>
@@ -362,12 +449,16 @@
         <div class="notebook-panel">
 
           <div class="panel-heading">
+
             <div class="panel-icon">✧</div>
+
             <div>
               <h3>Study Studio</h3>
               <p>Create learning materials</p>
             </div>
+
           </div>
+
 
           <div class="studio-actions">
 
@@ -392,6 +483,7 @@
             </button>
 
           </div>
+
 
           <div id="studioOutput" class="studio-output">
             Your generated study materials will appear here.
