@@ -1,6 +1,8 @@
+
 /* =========================================================
-   NOVA V22 — FUTURISTIC AI WORKSTATION
-   Centered core | Icon navigation | Bottom composer
+   NOVA V23 — FUTURISTIC AI WORKSTATION
+   Hexagonal core | Notebook 2.0 | Notification Center
+   Toolpedia three-editor edition
 ========================================================= */
 
 :root {
@@ -132,7 +134,7 @@ textarea:focus-visible {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
+  gap: 12px;
   margin-top: auto;
 }
 
@@ -214,7 +216,7 @@ textarea:focus-visible {
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
 }
 
 .engine-status {
@@ -273,7 +275,7 @@ textarea:focus-visible {
   font-size: 12px;
 }
 
-/* CENTRAL CORE */
+/* CENTRAL HEXAGONAL CORE */
 
 .core-stage {
   position: relative;
@@ -448,7 +450,7 @@ textarea:focus-visible {
   height: 6px;
 }
 
-/* CHAT */
+/* CHAT MESSAGES */
 
 .chat {
   display: flex;
@@ -543,7 +545,7 @@ textarea:focus-visible {
   background: #020812;
 }
 
-/* COMPOSER */
+/* CHAT COMPOSER */
 
 .composer {
   position: relative;
@@ -616,7 +618,7 @@ textarea:focus-visible {
   box-shadow: 0 0 25px rgba(69, 208, 255, 0.4);
 }
 
-/* NOTEBOOK */
+/* NOTEBOOK WORKSPACE */
 
 .notebook-layout {
   display: grid;
@@ -661,6 +663,12 @@ textarea:focus-visible {
   background: rgba(24, 102, 145, 0.08);
   cursor: pointer;
   text-align: center;
+  transition: 0.2s ease;
+}
+
+.upload-area:hover {
+  background: rgba(24, 135, 180, 0.17);
+  border-color: var(--cyan);
 }
 
 .upload-area span {
@@ -692,6 +700,26 @@ textarea:focus-visible {
   overflow-wrap: anywhere;
 }
 
+.source-information {
+  padding: 13px;
+  border: 1px solid rgba(82, 223, 255, 0.13);
+  border-radius: 11px;
+  background: rgba(12, 37, 57, 0.4);
+}
+
+.source-information h3 {
+  margin: 0 0 7px;
+  color: var(--cyan-bright);
+  font-size: 11px;
+}
+
+.source-information p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
 .web-source-area {
   display: flex;
   flex-direction: column;
@@ -714,6 +742,11 @@ textarea:focus-visible {
   border-radius: 10px;
   outline: none;
   font-size: 12px;
+}
+
+.web-source-area input:focus,
+.notebook-composer textarea:focus {
+  border-color: var(--cyan);
 }
 
 .web-source-area button,
@@ -809,6 +842,113 @@ textarea:focus-visible {
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
+
+/* NOTIFICATION CENTER */
+
+.notification-settings {
+  width: min(850px, 100%);
+  margin: 25px auto;
+}
+
+.notification-settings > h2 {
+  margin: 0 0 9px;
+  color: #f0fbff;
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 500;
+}
+
+.notification-settings > p:not(.eyebrow) {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.notification-permission-panel,
+.notification-list-panel {
+  margin-top: 22px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: rgba(8, 22, 39, 0.75);
+}
+
+.notification-permission-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.notification-permission-panel h3,
+.notification-list-panel h3 {
+  margin: 0 0 8px;
+  color: var(--cyan-bright);
+  font-size: 14px;
+}
+
+.notification-permission-panel p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.notification-permission-panel button {
+  flex-shrink: 0;
+  padding: 12px 16px;
+  color: #03111d;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #9af3ff, #36bce9);
+  font-size: 11px;
+  font-weight: 700;
+  transition: 0.2s ease;
+}
+
+.notification-permission-panel button:hover {
+  box-shadow: 0 0 20px rgba(69, 208, 255, 0.3);
+  transform: translateY(-1px);
+}
+
+.notification-list-panel {
+  min-height: 160px;
+}
+
+#notificationList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.notification-item {
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(14, 39, 61, 0.65);
+}
+
+.notification-item h4 {
+  margin: 0 0 6px;
+  color: var(--cyan-bright);
+  font-size: 12px;
+}
+
+.notification-item p {
+  margin: 0;
+  color: #c0d5e2;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.notification-item small {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+/* EMPTY STATES */
 
 .empty-state {
   color: var(--muted);
@@ -912,6 +1052,23 @@ model-viewer {
   border-radius: 14px;
 }
 
+/* SCROLLBARS */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(82, 223, 255, 0.22) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background: rgba(82, 223, 255, 0.2);
+}
+
 /* ANIMATIONS */
 
 @keyframes rotate-ring {
@@ -925,6 +1082,7 @@ model-viewer {
     opacity: 0.55;
     transform: scale(0.92);
   }
+
   50% {
     opacity: 1;
     transform: scale(1.08);
@@ -936,13 +1094,27 @@ model-viewer {
     opacity: 0;
     transform: translateY(7px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
 
-/* RESPONSIVE */
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* MOBILE */
 
 @media (max-width: 700px) {
   :root {
@@ -992,6 +1164,33 @@ model-viewer {
     flex-basis: 57px;
     min-height: 57px;
     padding: 0 13px;
+  }
+
+  .topbar-brand {
+    gap: 8px;
+  }
+
+  .topbar h1 {
+    font-size: 12px;
+    letter-spacing: 2px;
+  }
+
+  .topbar-brand p {
+    font-size: 7px;
+  }
+
+  .topbar-right {
+    gap: 4px;
+  }
+
+  .engine-status {
+    font-size: 8px;
+    letter-spacing: 0.7px;
+  }
+
+  .topbar-icon {
+    width: 34px;
+    height: 34px;
   }
 
   .workspace-content {
@@ -1054,6 +1253,8 @@ model-viewer {
     height: 37px;
   }
 
+  /* MOBILE NOTEBOOK */
+
   .notebook-layout {
     display: flex;
     flex-direction: column;
@@ -1062,7 +1263,7 @@ model-viewer {
 
   .notebook-sources-panel {
     flex: 0 0 auto;
-    max-height: 240px;
+    max-height: 260px;
     padding: 14px;
     border-right: 0;
     border-bottom: 1px solid var(--border);
@@ -1098,6 +1299,32 @@ model-viewer {
     padding: 13px;
   }
 
+  .studio-actions {
+    gap: 6px;
+  }
+
+  /* MOBILE NOTIFICATIONS */
+
+  .notification-settings {
+    margin: 18px auto;
+  }
+
+  .notification-permission-panel {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .notification-permission-panel button {
+    width: 100%;
+  }
+
+  .notification-list-panel,
+  .notification-permission-panel {
+    padding: 15px;
+  }
+
+  /* GENERAL PANELS */
+
   .nova-panel {
     top: 48%;
     left: 50%;
@@ -1105,6 +1332,8 @@ model-viewer {
     max-height: 75vh;
   }
 }
+
+/* SHORT SCREENS */
 
 @media (max-height: 650px) and (min-width: 701px) {
   .core-stage {
