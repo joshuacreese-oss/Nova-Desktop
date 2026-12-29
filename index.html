@@ -1,9 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#050b16">
+  <meta name="description" content="NOVA Personal AI Workstation">
 
   <title>NOVA AI</title>
 
@@ -16,7 +18,7 @@
 <body>
   <div class="app v22-app">
 
-    <!-- ICON SIDEBAR -->
+    <!-- SIDEBAR -->
     <aside class="sidebar icon-sidebar">
 
       <button id="newChat" class="side-icon" title="New conversation">
@@ -54,23 +56,39 @@
       </button>
 
       <div class="sidebar-bottom">
-        <button id="accountNavBtn" class="side-icon" title="Account and 3D library">
+
+        <button
+          id="notificationNavBtn"
+          class="side-icon"
+          title="Notifications"
+          aria-label="Notifications"
+        >
+          <span>♧</span>
+        </button>
+
+        <button
+          id="accountNavBtn"
+          class="side-icon"
+          title="Account and 3D library"
+        >
           <span>◎</span>
         </button>
 
         <div class="system-light" title="System status">
           <span></span>
         </div>
-      </div>
 
+      </div>
     </aside>
 
-    <!-- MAIN CHAT WORKSPACE -->
+    <!-- CHAT WORKSPACE -->
     <main id="chatWorkspace" class="workspace v22-workspace">
 
       <header class="topbar">
+
         <div class="topbar-brand">
           <div class="brand-symbol">N</div>
+
           <div>
             <h1>NOVA</h1>
             <p>PERSONAL AI SYSTEM</p>
@@ -78,13 +96,27 @@
         </div>
 
         <div class="topbar-right">
+
           <span id="engineStatus" class="engine-status">
             INITIALIZING
           </span>
 
-          <button id="voiceSettingsBtn" class="topbar-icon" title="Voice settings">
+          <button
+            id="notificationBtn"
+            class="topbar-icon"
+            title="Notification settings"
+          >
+            ♧
+          </button>
+
+          <button
+            id="voiceSettingsBtn"
+            class="topbar-icon"
+            title="Voice settings"
+          >
             ◖
           </button>
+
         </div>
       </header>
 
@@ -92,11 +124,13 @@
 
         <!-- WELCOME -->
         <section class="welcome v22-welcome">
+
           <div class="welcome-text v22-welcome-text">
             <p class="eyebrow">NOVA INTELLIGENCE SYSTEM</p>
             <h2>What can I help you with?</h2>
             <p>Your personal AI workspace.</p>
           </div>
+
         </section>
 
         <!-- CENTRAL CORE -->
@@ -139,8 +173,10 @@
 
           <div class="message assistant-message">
             <div class="message-avatar">N</div>
+
             <div class="message-content">
               <div class="message-name">NOVA</div>
+
               <div class="message-text">
                 Systems initialized. How can I assist you?
               </div>
@@ -154,11 +190,19 @@
       <!-- CHAT COMPOSER -->
       <footer class="composer v22-composer">
 
-        <button id="voiceBtn" class="composer-tool" title="Voice input">
+        <button
+          id="voiceBtn"
+          class="composer-tool"
+          title="Voice input"
+        >
           ◖
         </button>
 
-        <button id="imageBtn" class="composer-tool" title="Upload image">
+        <button
+          id="imageBtn"
+          class="composer-tool"
+          title="Upload image"
+        >
           ▧
         </button>
 
@@ -176,7 +220,11 @@
           autocomplete="off"
         ></textarea>
 
-        <button id="sendBtn" class="send-button" title="Send message">
+        <button
+          id="sendBtn"
+          class="send-button"
+          title="Send message"
+        >
           ↑
         </button>
 
@@ -194,14 +242,21 @@
       <header class="topbar notebook-topbar">
 
         <div class="topbar-brand">
+
           <div class="brand-symbol">N</div>
+
           <div>
             <h1>NOVA NOTEBOOK</h1>
             <p>RESEARCH AND STUDY WORKSPACE</p>
           </div>
+
         </div>
 
-        <button id="backToChatBtn" class="topbar-icon" title="Back to chat">
+        <button
+          id="backToChatBtn"
+          class="topbar-icon"
+          title="Back to chat"
+        >
           ←
         </button>
 
@@ -215,13 +270,15 @@
           <h2>Sources</h2>
 
           <p class="panel-description">
-            Add documents and research sources.
+            Build a research library from your documents and websites.
           </p>
 
           <label class="upload-area" for="notebookFileInput">
+
             <span>＋</span>
             <strong>Add documents</strong>
             <small>PDF, TXT and Markdown</small>
+
           </label>
 
           <input
@@ -233,11 +290,19 @@
           >
 
           <div id="notebookSources" class="notebook-sources">
-            <p class="empty-state">No sources added yet.</p>
+
+            <p class="empty-state">
+              No sources added yet.
+            </p>
+
           </div>
 
+          <!-- WEBSITE SOURCES -->
           <div class="web-source-area">
-            <label for="notebookUrlInput">Internet source</label>
+
+            <label for="notebookUrlInput">
+              Website URL
+            </label>
 
             <input
               id="notebookUrlInput"
@@ -248,27 +313,49 @@
             <button id="addWebSourceBtn">
               Add web source
             </button>
+
+          </div>
+
+          <!-- SOURCE INFORMATION -->
+          <div class="source-information">
+
+            <h3>Research library</h3>
+
+            <p>
+              Sources added here can be used for Notebook questions,
+              summaries and study materials.
+            </p>
+
           </div>
 
         </aside>
 
-        <!-- NOTEBOOK CHAT -->
+        <!-- NOTEBOOK MAIN -->
         <section class="notebook-main">
 
           <div class="notebook-heading">
+
             <div>
               <p class="eyebrow">NOVA RESEARCH ENGINE</p>
               <h2>Ask your sources</h2>
-              <p>Explore, summarize and study your material.</p>
+
+              <p>
+                Explore, summarize and study your material.
+              </p>
             </div>
+
           </div>
 
+          <!-- NOTEBOOK CHAT -->
           <div id="notebookChat" class="notebook-chat">
+
             <div class="empty-state">
               Add a document or web source to begin.
             </div>
+
           </div>
 
+          <!-- NOTEBOOK COMPOSER -->
           <div class="notebook-composer">
 
             <textarea
@@ -287,8 +374,13 @@
           <section class="study-studio">
 
             <div class="studio-heading">
+
               <h3>Study Studio</h3>
-              <p>Generate learning materials from your sources.</p>
+
+              <p>
+                Generate learning materials from your sources.
+              </p>
+
             </div>
 
             <div class="studio-actions">
@@ -312,12 +404,92 @@
             </div>
 
             <div id="studioOutput" class="studio-output">
+
               <p class="empty-state">
                 Your generated study materials will appear here.
               </p>
+
             </div>
 
           </section>
+
+        </section>
+
+      </div>
+
+    </main>
+
+    <!-- NOTIFICATION WORKSPACE -->
+    <main
+      id="notificationWorkspace"
+      class="workspace notification-workspace"
+      hidden
+    >
+
+      <header class="topbar">
+
+        <div class="topbar-brand">
+
+          <div class="brand-symbol">N</div>
+
+          <div>
+            <h1>NOVA NOTIFICATIONS</h1>
+            <p>ALERTS AND REMINDERS</p>
+          </div>
+
+        </div>
+
+        <button
+          id="notificationBackBtn"
+          class="topbar-icon"
+          title="Back to chat"
+        >
+          ←
+        </button>
+
+      </header>
+
+      <div class="workspace-content">
+
+        <section class="notification-settings">
+
+          <p class="eyebrow">SYSTEM ALERTS</p>
+
+          <h2>Notification center</h2>
+
+          <p>
+            Manage NOVA notifications and reminder preferences.
+          </p>
+
+          <div class="notification-permission-panel">
+
+            <div>
+              <h3>Browser notifications</h3>
+
+              <p id="notificationPermissionStatus">
+                Notification permission has not been checked.
+              </p>
+            </div>
+
+            <button id="enableNotificationsBtn">
+              Enable notifications
+            </button>
+
+          </div>
+
+          <div class="notification-list-panel">
+
+            <h3>Recent notifications</h3>
+
+            <div id="notificationList">
+
+              <p class="empty-state">
+                No notifications yet.
+              </p>
+
+            </div>
+
+          </div>
 
         </section>
 
@@ -336,10 +508,28 @@
   <!-- SERVICE WORKER -->
   <script>
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./service-worker.js")
-          .catch(error => console.error("Service worker:", error));
+
+      window.addEventListener("load", async () => {
+
+        try {
+
+          await navigator.serviceWorker.register(
+            "./service-worker.js"
+          );
+
+          console.log("NOVA V23 service worker registered.");
+
+        } catch (error) {
+
+          console.error(
+            "NOVA service worker registration failed:",
+            error
+          );
+
+        }
+
       });
+
     }
   </script>
 
