@@ -1,29 +1,33 @@
 
 /* ============================================================
-   NOVA V22 — INTEGRATED AI WORKSTATION
+   NOVA V23 — INTEGRATED AI WORKSTATION
 
-   FEATURES
-   1. Online AI + Offline WebLLM
-   2. Persistent conversations
-   3. Memory 2.0
-   4. Voice input and automatic voice responses
-   5. NOVA Notebook — PDF, TXT, Markdown and web references
-   6. Image understanding
-   7. Holographic Lab
-   8. 3D Model Viewer
-   9. Supabase authentication
-   10. Private 3D model library
-   11. Projects, tasks and activity storage
-   12. V22 icon navigation
+   PRESERVED:
+   - Online AI + Offline WebLLM
+   - Persistent conversations
+   - Memory 2.0
+   - Voice input and output
+   - PDF, TXT, Markdown notebook sources
+   - Image captioning
+   - Holographic Lab
+   - 3D Viewer and private model library
+   - Supabase authentication
+   - Projects, tasks and approvals
 
+   V23 ADDITIONS:
+   - Actual webpage extraction through backend
+   - Persistent Notebook conversations
+   - Improved source tracking and information
+   - Notification center
+   - Browser notification permissions
+   - Local task reminder support
+   - V22 storage compatibility
 ============================================================ */
 
 const NOVA_CONFIG = {
-  version: "22.0",
+  version: "23.0",
 
   supabaseUrl: "https://rawnqjfpeuyncssppumk.supabase.co",
-
-  // Browser-safe Supabase publishable key.
   supabaseKey: "sb_publishable_oOlwe8T3nIqeXkhAo1IWuw_T7aEKMWQ",
 
   backendUrl: "https://nova-3d-backbend.onrender.com",
@@ -31,12 +35,14 @@ const NOVA_CONFIG = {
   model: "Qwen2.5-0.5B-Instruct-q4f16_1-MLC",
   fallbackModel: "SmolLM2-360M-Instruct-q4f16_1-MLC",
 
+  // Preserve existing V22 data.
   storagePrefix: "nova_v22_",
 
   autoSpeak: true,
   maxHistory: 100,
   maxMemory: 100,
-  maxNotebookCharacters: 45000
+  maxNotebookCharacters: 45000,
+  maxSourceCharacters: 30000
 };
 
 const STORAGE = {
@@ -49,7 +55,9 @@ const STORAGE = {
   activity: NOVA_CONFIG.storagePrefix + "activity",
   approvals: NOVA_CONFIG.storagePrefix + "approvals",
   autoSpeak: NOVA_CONFIG.storagePrefix + "autoSpeak",
-  notebook: NOVA_CONFIG.storagePrefix + "notebook"
+  notebook: NOVA_CONFIG.storagePrefix + "notebook",
+  notebookMessages: NOVA_CONFIG.storagePrefix + "notebookMessages",
+  notifications: NOVA_CONFIG.storagePrefix + "notifications"
 };
 
 const $ = selector => document.querySelector(selector);
@@ -76,13 +84,16 @@ const State = {
   notebookMessages: [],
   notebookContext: "",
 
+  notifications: [],
+
   autoSpeak: NOVA_CONFIG.autoSpeak,
   isSending: false,
   isListening: false,
   attachedImage: null,
   imagePipeline: null,
 
-  activeWorkspace: "chat"
+  activeWorkspace: "chat",
+  reminderTimers: new Map()
 };
 
 /* ============================================================
@@ -93,7 +104,8 @@ function readStorage(key, fallback = []) {
   try {
     const value = localStorage.getItem(key);
     return value ? JSON.parse(value) : fallback;
-  } catch {
+  } catch (error) {
+    console.warn("Storage read failed:", error);
     return fallback;
   }
 }
@@ -109,7 +121,10 @@ function writeStorage(key, value) {
 function loadState() {
   State.messages = readStorage(STORAGE.messages, []);
   State.conversations = readStorage(STORAGE.conversations, []);
-  State.activeConversationId = readStorage(STORAGE.activeConversation, null);
+  State.activeConversationId = readStorage(
+    STORAGE.activeConversation,
+    null
+  );
 
   State.memory = readStorage(STORAGE.memory, []);
   State.projects = readStorage(STORAGE.projects, []);
@@ -118,16 +133,28 @@ function loadState() {
   State.approvals = readStorage(STORAGE.approvals, []);
 
   State.notebookSources = readStorage(STORAGE.notebook, []);
+  State.notebookMessages = readStorage(STORAGE.notebookMessages, []);
+  State.notifications = readStorage(STORAGE.notifications, []);
 
   State.autoSpeak = readStorage(
     STORAGE.autoSpeak,
     NOVA_CONFIG.autoSpeak
   );
 
-  if (!Array.isArray(State.messages)) State.messages = [];
-  if (!Array.isArray(State.conversations)) State.conversations = [];
-  if (!Array.isArray(State.memory)) State.memory = [];
-  if (!Array.isArray(State.notebookSources)) State.notebookSources = [];
+  for (const key of [
+    "messages",
+    "conversations",
+    "memory",
+    "projects",
+    "tasks",
+    "activity",
+    "approvals",
+    "notebookSources",
+    "notebookMessages",
+    "notifications"
+  ]) {
+    if (!Array.isArray(State[key])) State[key] = [];
+  }
 
   if (!State.activeConversationId || !State.conversations.some(
     item => item.id === State.activeConversationId
@@ -155,14 +182,12 @@ function saveMessages() {
     conversation.messages = State.messages;
     conversation.updatedAt = Date.now();
 
-    if (State.messages.length) {
-      const firstUserMessage = State.messages.find(
-        message => message.role === "user"
-      );
+    const firstUserMessage = State.messages.find(
+      message => message.role === "user"
+    );
 
-      if (firstUserMessage) {
-        conversation.title = firstUserMessage.content.slice(0, 42);
-      }
+    if (firstUserMessage) {
+      conversation.title = firstUserMessage.content.slice(0, 42);
     }
   }
 
@@ -183,13 +208,76 @@ function saveNotebook() {
   writeStorage(STORAGE.notebook, State.notebookSources);
 }
 
+function saveNotebookMessages() {
+  State.notebookMessages = State.notebookMessages.slice(-100);
+  writeStorage(STORAGE.notebookMessages, State.notebookMessages);
+}
+
+function saveNotifications() {
+  State.notifications = State.notifications.slice(0, 100);
+  writeStorage(STORAGE.notifications, State.notifications);
+}
+
+/* ============================================================
+   UTILITIES
+============================================================ */
+
+function makeId() {
+  return crypto.randomUUID
+    ? crypto.randomUUID()
+    : "nova-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[character]);
+}
+
+function formatMessage(value) {
+  let text = escapeHTML(value);
+
+  // Protect code blocks before formatting normal text.
+  const codeBlocks = [];
+
+  text = text.replace(/```(?:[a-zA-Z0-9_-]+)?\n?([\s\S]*?)```/g,
+    (_, code) => {
+      const index = codeBlocks.length;
+      codeBlocks.push(`<pre><code>${code.trim()}</code></pre>`);
+      return `%%CODEBLOCK${index}%%`;
+    }
+  );
+
+  text = text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+  text = text.replace(/\*(.*?)\*/g, "<em>$1</em>");
+  text = text.replace(/\n/g, "<br>");
+
+  text = text.replace(/%%CODEBLOCK(\d+)%%/g,
+    (_, index) => codeBlocks[Number(index)] || ""
+  );
+
+  return text;
+}
+
+function setStatus(text) {
+  const status = $("#engineStatus");
+  const coreStatus = $("#coreStatusText");
+
+  if (status) status.textContent = text.toUpperCase();
+  if (coreStatus) coreStatus.textContent = text.toUpperCase();
+}
+
 /* ============================================================
    ACTIVITY
 ============================================================ */
 
 function recordActivity(action, details = "") {
   State.activity.unshift({
-    id: crypto.randomUUID(),
+    id: makeId(),
     action,
     details,
     time: Date.now()
@@ -205,7 +293,7 @@ function recordActivity(action, details = "") {
 
 function createConversation(render = true) {
   const conversation = {
-    id: crypto.randomUUID(),
+    id: makeId(),
     title: "New conversation",
     messages: [],
     createdAt: Date.now(),
@@ -257,37 +345,6 @@ function deleteConversation(id) {
    CHAT RENDERING
 ============================================================ */
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[character]);
-}
-
-function formatMessage(value) {
-  let text = escapeHTML(value);
-
-  text = text.replace(
-    /```([\s\S]*?)```/g,
-    (_, code) => `<pre><code>${code}</code></pre>`
-  );
-
-  text = text.replace(
-    /\*\*(.*?)\*\*/g,
-    "<strong>$1</strong>"
-  );
-
-  text = text.replace(
-    /\n/g,
-    "<br>"
-  );
-
-  return text;
-}
-
 function renderChat() {
   const chat = $("#chat");
   if (!chat) return;
@@ -335,9 +392,7 @@ function addMessageElement(role, content, scroll = true) {
 
   chat.appendChild(element);
 
-  if (scroll) {
-    chat.scrollTop = chat.scrollHeight;
-  }
+  if (scroll) chat.scrollTop = chat.scrollHeight;
 }
 
 function addMessage(role, content) {
@@ -354,20 +409,11 @@ function addMessage(role, content) {
   return message;
 }
 
-function setStatus(text) {
-  const status = $("#engineStatus");
-  const coreStatus = $("#coreStatusText");
-
-  if (status) status.textContent = text.toUpperCase();
-  if (coreStatus) coreStatus.textContent = text.toUpperCase();
-}
-
 function showTyping() {
   const chat = $("#chat");
   if (!chat) return;
 
-  const old = $("#novaTyping");
-  if (old) old.remove();
+  $("#novaTyping")?.remove();
 
   const element = document.createElement("div");
   element.id = "novaTyping";
@@ -395,8 +441,8 @@ function removeTyping() {
 
 function remember(text, category = "general") {
   const item = {
-    id: crypto.randomUUID(),
-    text: text.trim(),
+    id: makeId(),
+    text: String(text).trim(),
     category,
     pinned: false,
     createdAt: Date.now()
@@ -431,8 +477,6 @@ function searchMemory(query) {
 }
 
 function getMemoryContext() {
-  if (!State.memory.length) return "";
-
   return State.memory
     .slice(0, 25)
     .map(item => `- ${item.text}`)
@@ -465,6 +509,7 @@ function processMemoryCommand(text) {
 
   if (forgetMatch) {
     const removed = forgetMemory(forgetMatch[1]);
+
     return removed
       ? `${removed} memory item(s) removed.`
       : "I couldn't find a matching memory.";
@@ -484,10 +529,6 @@ function processMemoryCommand(text) {
 
   return null;
 }
-
-/* ============================================================
-   MEMORY PANEL
-============================================================ */
 
 function showMemoryPanel() {
   const content = State.memory.length
@@ -580,13 +621,13 @@ function switchWorkspace(workspace) {
 
   const chatWorkspace = $("#chatWorkspace");
   const notebookWorkspace = $("#notebookWorkspace");
+  const notificationWorkspace = $("#notificationWorkspace");
 
-  if (chatWorkspace) {
-    chatWorkspace.hidden = workspace !== "chat";
-  }
+  if (chatWorkspace) chatWorkspace.hidden = workspace !== "chat";
+  if (notebookWorkspace) notebookWorkspace.hidden = workspace !== "notebook";
 
-  if (notebookWorkspace) {
-    notebookWorkspace.hidden = workspace !== "notebook";
+  if (notificationWorkspace) {
+    notificationWorkspace.hidden = workspace !== "notifications";
   }
 
   document.querySelectorAll(".side-icon").forEach(button => {
@@ -595,11 +636,16 @@ function switchWorkspace(workspace) {
 
   const activeButtons = {
     chat: "#chatNavBtn",
-    notebook: "#notebookNavBtn"
+    notebook: "#notebookNavBtn",
+    notifications: "#notificationNavBtn"
   };
 
   if (activeButtons[workspace]) {
     $(activeButtons[workspace])?.classList.add("active");
+  }
+
+  if (workspace === "notifications") {
+    renderNotifications();
   }
 }
 
@@ -708,7 +754,9 @@ async function backendRequest(path, options = {}) {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(data.error || data.message || `Request failed (${response.status})`);
+    throw new Error(
+      data.error || data.message || `Request failed (${response.status})`
+    );
   }
 
   return data;
@@ -941,10 +989,12 @@ async function getOfflineResponse(prompt) {
 
   if (!State.engine) {
     throw new Error(
-      "Offline AI could not load. Check your browser's WebGPU support or sign in for online AI."
+      "Offline AI could not load. Check browser WebGPU support or sign in for online AI."
     );
   }
 
+  // The current user prompt is already in State.messages.
+  // Do not append it a second time.
   const history = State.messages.slice(-12).map(message => ({
     role: message.role,
     content: message.content
@@ -970,8 +1020,7 @@ ${State.notebookContext.slice(0, NOVA_CONFIG.maxNotebookCharacters)}
   const response = await State.engine.chat.completions.create({
     messages: [
       { role: "system", content: systemPrompt },
-      ...history,
-      { role: "user", content: prompt }
+      ...history
     ],
     temperature: 0.7,
     max_tokens: 900
@@ -985,7 +1034,7 @@ ${State.notebookContext.slice(0, NOVA_CONFIG.maxNotebookCharacters)}
    ONLINE AI
 ============================================================ */
 
-async function getOnlineResponse(prompt) {
+async function getOnlineResponse(prompt, options = {}) {
   if (!State.session?.access_token) {
     throw new Error("No signed-in account.");
   }
@@ -994,9 +1043,9 @@ async function getOnlineResponse(prompt) {
     method: "POST",
     body: JSON.stringify({
       message: prompt,
-      messages: State.messages.slice(-14),
+      messages: options.messages || State.messages.slice(-14),
       memoryContext: getMemoryContext(),
-      notebookContext: State.notebookContext,
+      notebookContext: options.notebookContext ?? State.notebookContext,
       conversationId: State.activeConversationId
     })
   });
@@ -1017,6 +1066,28 @@ async function getOnlineResponse(prompt) {
     citations: result.citations || [],
     searchedWeb: Boolean(result.searchedWeb || result.webSearchUsed)
   };
+}
+
+function appendCitations(result) {
+  let response = result.text;
+
+  if (result.searchedWeb) {
+    response += "\n\nWEB SEARCH USED";
+  }
+
+  if (result.citations?.length) {
+    response += "\n\nSources:\n";
+
+    response += result.citations.map(citation => {
+      if (typeof citation === "string") return citation;
+
+      return citation.title
+        ? `${citation.title}: ${citation.url || ""}`
+        : citation.url || "";
+    }).join("\n");
+  }
+
+  return response;
 }
 
 /* ============================================================
@@ -1049,6 +1120,7 @@ async function sendMessage() {
   if (memoryResult) {
     addMessage("assistant", memoryResult);
     speak(memoryResult);
+
     State.isSending = false;
     State.attachedImage = null;
     setStatus("Ready");
@@ -1065,22 +1137,8 @@ async function sendMessage() {
     if (State.session?.access_token) {
       try {
         const result = await getOnlineResponse(finalPrompt);
-        response = result.text;
+        response = appendCitations(result);
         online = true;
-
-        if (result.searchedWeb) {
-          response += "\n\nWEB SEARCH USED";
-        }
-
-        if (result.citations.length) {
-          response += "\n\nSources:\n" +
-            result.citations.map(citation => {
-              if (typeof citation === "string") return citation;
-              return citation.title
-                ? `${citation.title}: ${citation.url || ""}`
-                : citation.url || "";
-            }).join("\n");
-        }
 
       } catch (onlineError) {
         console.warn("Online AI unavailable; trying offline.", onlineError);
@@ -1104,8 +1162,7 @@ async function sendMessage() {
   } catch (error) {
     removeTyping();
 
-    const message =
-      "I couldn't complete that request. " + error.message;
+    const message = "I couldn't complete that request. " + error.message;
 
     addMessage("assistant", message);
     setStatus("System error");
@@ -1214,6 +1271,8 @@ async function analyzeImage(file) {
 
   setStatus("Analyzing image");
 
+  let imageURL;
+
   try {
     if (!State.imagePipeline) {
       const transformers = await import(
@@ -1226,11 +1285,9 @@ async function analyzeImage(file) {
       );
     }
 
-    const imageURL = URL.createObjectURL(file);
+    imageURL = URL.createObjectURL(file);
 
     const result = await State.imagePipeline(imageURL);
-
-    URL.revokeObjectURL(imageURL);
 
     const description =
       result?.[0]?.generated_text ||
@@ -1256,23 +1313,26 @@ async function analyzeImage(file) {
     console.error("Image analysis failed:", error);
     alert("Image analysis failed: " + error.message);
     setStatus("Ready");
+
+  } finally {
+    if (imageURL) URL.revokeObjectURL(imageURL);
   }
 }
 
 /* ============================================================
-   NOTEBOOK — SOURCE MANAGEMENT
+   NOTEBOOK — SOURCE CONTEXT
 ============================================================ */
 
 function updateNotebookContext() {
   State.notebookContext = State.notebookSources
-    .map(source => {
-      return `
+    .map(source => `
 SOURCE: ${source.name}
 TYPE: ${source.type}
+URL: ${source.url || "Local document"}
+ADDED: ${source.addedAt ? new Date(source.addedAt).toLocaleString() : "Unknown"}
 CONTENT:
-${source.content || source.url || ""}
-`;
-    })
+${source.content || ""}
+`)
     .join("\n\n")
     .slice(0, NOVA_CONFIG.maxNotebookCharacters);
 }
@@ -1290,15 +1350,35 @@ function renderNotebookSources() {
     <div class="source-item">
       <strong>${escapeHTML(source.name)}</strong>
       <div>${escapeHTML(source.type)}</div>
+      ${
+        source.url
+          ? `<a href="${escapeHTML(source.url)}" target="_blank" rel="noopener noreferrer">Open source</a>`
+          : ""
+      }
+      ${
+        source.description
+          ? `<p>${escapeHTML(source.description)}</p>`
+          : ""
+      }
+      ${
+        source.extractedAt
+          ? `<small>Extracted: ${new Date(source.extractedAt).toLocaleString()}</small>`
+          : ""
+      }
       <button data-source-delete="${source.id}">Remove</button>
     </div>
   `).join("");
 }
 
+/* ============================================================
+   NOTEBOOK — PDF READER
+============================================================ */
+
 async function readPDF(file) {
   if (!window.pdfjsLib) {
     await new Promise((resolve, reject) => {
       const script = document.createElement("script");
+
       script.src =
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
 
@@ -1313,7 +1393,10 @@ async function readPDF(file) {
     "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
   const buffer = await file.arrayBuffer();
-  const pdf = await window.pdfjsLib.getDocument({ data: buffer }).promise;
+
+  const pdf = await window.pdfjsLib.getDocument({
+    data: buffer
+  }).promise;
 
   let text = "";
 
@@ -1326,6 +1409,10 @@ async function readPDF(file) {
 
   return text;
 }
+
+/* ============================================================
+   NOTEBOOK — FILE SOURCES
+============================================================ */
 
 async function addNotebookFiles(files) {
   for (const file of files) {
@@ -1341,13 +1428,19 @@ async function addNotebookFiles(files) {
         continue;
       }
 
-      State.notebookSources.push({
-        id: crypto.randomUUID(),
+      const source = {
+        id: makeId(),
         name: file.name,
         type: extension.toUpperCase(),
-        content: content.slice(0, 30000),
+        content: content.slice(0, NOVA_CONFIG.maxSourceCharacters),
+        originalCharacters: content.length,
+        truncated: content.length > NOVA_CONFIG.maxSourceCharacters,
+        description: "",
+        url: "",
         addedAt: Date.now()
-      });
+      };
+
+      State.notebookSources.push(source);
 
     } catch (error) {
       console.error("Could not read notebook file:", error);
@@ -1362,25 +1455,80 @@ async function addNotebookFiles(files) {
   recordActivity("Notebook documents added");
 }
 
-function addNotebookWebSource() {
+/* ============================================================
+   NOTEBOOK — REAL WEBPAGE EXTRACTION
+============================================================ */
+
+async function addNotebookWebSource() {
   const input = $("#notebookUrlInput");
+  const button = $("#addWebSourceBtn");
   const url = input?.value.trim();
 
-  if (!url) return;
+  if (!url) {
+    alert("Enter a webpage address first.");
+    return;
+  }
+
+  let parsed;
 
   try {
-    const parsed = new URL(url);
+    parsed = new URL(url);
 
-    if (!["https:", "http:"].includes(parsed.protocol)) {
-      throw new Error("Unsupported URL");
+    if (parsed.protocol !== "https:") {
+      throw new Error("Use a secure HTTPS webpage address.");
     }
 
+  } catch (error) {
+    alert(error.message || "Enter a valid webpage address.");
+    return;
+  }
+
+  if (!State.session?.access_token) {
+    alert("Sign in to NOVA before extracting webpage content.");
+    return;
+  }
+
+  if (State.notebookSources.some(
+    source => source.url === parsed.href
+  )) {
+    alert("This webpage is already in your notebook.");
+    return;
+  }
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Extracting...";
+  }
+
+  setStatus("Extracting webpage");
+
+  try {
+    const result = await backendRequest("/api/notebook/extract", {
+      method: "POST",
+      body: JSON.stringify({
+        url: parsed.href
+      })
+    });
+
+    if (!result.source || !result.source.content) {
+      throw new Error("The webpage did not return readable content.");
+    }
+
+    const extracted = result.source;
+
     State.notebookSources.push({
-      id: crypto.randomUUID(),
-      name: parsed.hostname,
-      type: "WEB REFERENCE",
-      url: parsed.href,
-      content: `Web reference: ${parsed.href}`,
+      id: makeId(),
+      name: extracted.title || parsed.hostname,
+      type: "WEBPAGE",
+      url: extracted.url || parsed.href,
+      description: extracted.description || "",
+      content: extracted.content.slice(
+        0,
+        NOVA_CONFIG.maxSourceCharacters
+      ),
+      originalCharacters: extracted.content.length,
+      truncated: Boolean(extracted.truncated),
+      extractedAt: extracted.extractedAt || Date.now(),
       addedAt: Date.now()
     });
 
@@ -1390,35 +1538,91 @@ function addNotebookWebSource() {
 
     input.value = "";
 
-    recordActivity("Notebook web reference added", parsed.href);
+    recordActivity(
+      "Webpage extracted",
+      extracted.title || parsed.hostname
+    );
 
-  } catch {
-    alert("Enter a valid web address.");
+    setStatus("Webpage added");
+
+    alert("Webpage successfully extracted and added to your notebook.");
+
+  } catch (error) {
+    console.error("Web extraction failed:", error);
+
+    setStatus("Extraction failed");
+
+    alert(
+      "NOVA couldn't extract this webpage.\n\n" +
+      error.message +
+      "\n\nSome websites block automated extraction."
+    );
+
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = "Add webpage";
+    }
   }
 }
 
 /* ============================================================
-   NOTEBOOK CHAT
+   NOTEBOOK — SOURCE REMOVAL
 ============================================================ */
 
-function addNotebookMessage(role, content) {
-  State.notebookMessages.push({ role, content });
+function deleteNotebookSource(id) {
+  State.notebookSources = State.notebookSources.filter(
+    source => source.id !== id
+  );
 
+  saveNotebook();
+  updateNotebookContext();
+  renderNotebookSources();
+
+  recordActivity("Notebook source removed");
+}
+
+/* ============================================================
+   NOTEBOOK — CHAT
+============================================================ */
+
+function renderNotebookChat() {
   const chat = $("#notebookChat");
   if (!chat) return;
 
-  const message = document.createElement("div");
-  message.className = `message ${role === "user" ? "user-message" : "assistant-message"}`;
+  chat.innerHTML = "";
 
-  message.innerHTML = `
-    <div class="message-avatar">${role === "user" ? "U" : "N"}</div>
-    <div class="message-content">
-      <div class="message-name">${role === "user" ? "YOU" : "NOVA NOTEBOOK"}</div>
-      <div class="message-text">${formatMessage(content)}</div>
-    </div>
-  `;
+  State.notebookMessages.forEach(message => {
+    const element = document.createElement("div");
 
-  chat.appendChild(message);
+    element.className =
+      `message ${message.role === "user" ? "user-message" : "assistant-message"}`;
+
+    element.innerHTML = `
+      <div class="message-avatar">${message.role === "user" ? "U" : "N"}</div>
+      <div class="message-content">
+        <div class="message-name">
+          ${message.role === "user" ? "YOU" : "NOVA NOTEBOOK"}
+        </div>
+        <div class="message-text">${formatMessage(message.content)}</div>
+      </div>
+    `;
+
+    chat.appendChild(element);
+  });
+
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function addNotebookMessage(role, content) {
+  State.notebookMessages.push({
+    role,
+    content: String(content),
+    timestamp: Date.now()
+  });
+
+  saveNotebookMessages();
+  renderNotebookChat();
 }
 
 async function sendNotebookQuestion() {
@@ -1436,35 +1640,67 @@ async function sendNotebookQuestion() {
 
   addNotebookMessage("user", question);
 
+  const sourceContext = State.notebookContext;
+
   const fullPrompt = `
-Answer the following question using the notebook sources.
+You are NOVA Notebook, a research and study assistant.
 
-If the answer is not contained in the supplied material, say so.
-Do not invent quotations, page numbers or citations.
+Answer the user's question using the supplied sources.
 
+Rules:
+- Prioritize the supplied sources.
+- Identify which source supports important claims.
+- Never invent quotations or page numbers.
+- If the answer is not in the supplied material, say so.
+- Clearly distinguish source information from general explanation.
+- Use headings when they improve clarity.
+
+QUESTION:
 ${question}
 
 NOTEBOOK SOURCES:
-${State.notebookContext}
+${sourceContext}
 `;
+
+  const chat = $("#notebookChat");
+
+  const typing = document.createElement("div");
+  typing.id = "notebookTyping";
+  typing.className = "message assistant-message";
+  typing.textContent = "NOVA Notebook is researching...";
+
+  chat?.appendChild(typing);
 
   try {
     let answer;
 
     if (State.session?.access_token) {
       try {
-        const result = await getOnlineResponse(fullPrompt);
-        answer = result.text;
-      } catch {
+        const result = await getOnlineResponse(fullPrompt, {
+          messages: State.notebookMessages.slice(-14),
+          notebookContext: sourceContext
+        });
+
+        answer = appendCitations(result);
+
+      } catch (error) {
+        console.warn("Notebook online request failed:", error);
         answer = await getOfflineResponse(fullPrompt);
       }
+
     } else {
       answer = await getOfflineResponse(fullPrompt);
     }
 
+    $("#notebookTyping")?.remove();
+
     addNotebookMessage("assistant", answer);
 
+    recordActivity("Notebook question", question.slice(0, 60));
+
   } catch (error) {
+    $("#notebookTyping")?.remove();
+
     addNotebookMessage(
       "assistant",
       "I couldn't answer that question: " + error.message
@@ -1473,7 +1709,7 @@ ${State.notebookContext}
 }
 
 /* ============================================================
-   NOTEBOOK STUDY STUDIO
+   NOTEBOOK — STUDY STUDIO
 ============================================================ */
 
 async function generateStudyMaterial(type) {
@@ -1499,6 +1735,7 @@ ${prompts[type]}
 
 Use only the supplied notebook content.
 Organize the response with headings and clear explanations.
+Identify the source when possible.
 
 ${State.notebookContext}
 `;
@@ -1508,20 +1745,304 @@ ${State.notebookContext}
 
     if (State.session?.access_token) {
       try {
-        const online = await getOnlineResponse(prompt);
-        result = online.text;
+        const online = await getOnlineResponse(prompt, {
+          notebookContext: State.notebookContext
+        });
+
+        result = appendCitations(online);
+
       } catch {
         result = await getOfflineResponse(prompt);
       }
+
     } else {
       result = await getOfflineResponse(prompt);
     }
 
     output.innerHTML = formatMessage(result);
 
+    recordActivity("Study material generated", type);
+
   } catch (error) {
     output.textContent = "Generation failed: " + error.message;
   }
+}
+
+/* ============================================================
+   NOTIFICATIONS — STORAGE AND RENDERING
+============================================================ */
+
+function createNotification(title, message, options = {}) {
+  const notification = {
+    id: makeId(),
+    title,
+    message,
+    type: options.type || "general",
+    createdAt: Date.now(),
+    read: false,
+    target: options.target || ""
+  };
+
+  State.notifications.unshift(notification);
+  saveNotifications();
+
+  renderNotifications();
+  updateNotificationBadge();
+
+  return notification;
+}
+
+function updateNotificationBadge() {
+  const unread = State.notifications.filter(
+    item => !item.read
+  ).length;
+
+  const buttons = [
+    $("#notificationNavBtn"),
+    $("#notificationBtn")
+  ];
+
+  buttons.forEach(button => {
+    if (!button) return;
+
+    let badge = button.querySelector(".notification-count");
+
+    if (unread > 0) {
+      if (!badge) {
+        badge = document.createElement("span");
+        badge.className = "notification-count";
+        button.appendChild(badge);
+      }
+
+      badge.textContent = unread > 99 ? "99+" : String(unread);
+
+    } else {
+      badge?.remove();
+    }
+  });
+}
+
+function renderNotifications() {
+  const container = $("#notificationList");
+  if (!container) return;
+
+  if (!State.notifications.length) {
+    container.innerHTML = `
+      <p class="empty-state">No notifications yet.</p>
+    `;
+    updateNotificationBadge();
+    return;
+  }
+
+  container.innerHTML = State.notifications.map(item => `
+    <div class="notification-item ${item.read ? "read" : "unread"}">
+      <strong>${escapeHTML(item.title)}</strong>
+      <p>${escapeHTML(item.message)}</p>
+      <small>${new Date(item.createdAt).toLocaleString()}</small>
+      <div class="nova-panel-actions">
+        ${
+          item.read
+            ? ""
+            : `<button data-notification-read="${item.id}">Mark read</button>`
+        }
+        <button data-notification-delete="${item.id}">Delete</button>
+      </div>
+    </div>
+  `).join("");
+
+  updateNotificationBadge();
+}
+
+function markNotificationRead(id) {
+  const item = State.notifications.find(
+    notification => notification.id === id
+  );
+
+  if (!item) return;
+
+  item.read = true;
+  saveNotifications();
+  renderNotifications();
+}
+
+function deleteNotification(id) {
+  State.notifications = State.notifications.filter(
+    item => item.id !== id
+  );
+
+  saveNotifications();
+  renderNotifications();
+}
+
+function markAllNotificationsRead() {
+  State.notifications.forEach(item => {
+    item.read = true;
+  });
+
+  saveNotifications();
+  renderNotifications();
+}
+
+function clearNotifications() {
+  if (!confirm("Clear all NOVA notifications?")) return;
+
+  State.notifications = [];
+  saveNotifications();
+  renderNotifications();
+}
+
+/* ============================================================
+   NOTIFICATIONS — BROWSER PERMISSION
+============================================================ */
+
+function updateNotificationPermissionStatus() {
+  const element = $("#notificationPermissionStatus");
+  if (!element) return;
+
+  if (!("Notification" in window)) {
+    element.textContent = "Browser notifications are not supported.";
+    return;
+  }
+
+  const permission = Notification.permission;
+
+  const labels = {
+    granted: "Browser notifications enabled.",
+    denied: "Browser notifications blocked in browser settings.",
+    default: "Browser notification permission has not been requested."
+  };
+
+  element.textContent = labels[permission] || permission;
+}
+
+async function enableNotifications() {
+  if (!("Notification" in window)) {
+    alert("This browser does not support notifications.");
+    return;
+  }
+
+  try {
+    const permission = await Notification.requestPermission();
+
+    updateNotificationPermissionStatus();
+
+    if (permission === "granted") {
+      createNotification(
+        "Notifications enabled",
+        "NOVA can now display browser notifications while the app is active.",
+        { type: "system" }
+      );
+
+      showBrowserNotification(
+        "NOVA notifications enabled",
+        "Your browser notification permission is active."
+      );
+
+    } else {
+      alert("Notification permission was not granted.");
+    }
+
+  } catch (error) {
+    console.error("Notification permission error:", error);
+    alert("Could not enable notifications.");
+  }
+}
+
+async function showBrowserNotification(title, message) {
+  if (!("Notification" in window)) return;
+  if (Notification.permission !== "granted") return;
+
+  try {
+    if ("serviceWorker" in navigator) {
+      const registration = await navigator.serviceWorker.getRegistration();
+
+      if (registration?.showNotification) {
+        await registration.showNotification(title, {
+          body: message,
+          icon: "./icon.png",
+          badge: "./icon.png",
+          tag: "nova-" + Date.now()
+        });
+
+        return;
+      }
+    }
+
+    new Notification(title, {
+      body: message
+    });
+
+  } catch (error) {
+    console.warn("Browser notification could not be displayed:", error);
+  }
+}
+
+function showNotificationWorkspace() {
+  switchWorkspace("notifications");
+  updateNotificationPermissionStatus();
+  renderNotifications();
+}
+
+/* ============================================================
+   NOTIFICATIONS — TASK REMINDERS
+============================================================ */
+
+function scheduleTaskReminder(task) {
+  if (!task || !task.reminderAt || task.completed) return;
+
+  const reminderTime = Number(task.reminderAt);
+  if (!Number.isFinite(reminderTime)) return;
+
+  const existing = State.reminderTimers.get(task.id);
+
+  if (existing) {
+    clearTimeout(existing);
+    State.reminderTimers.delete(task.id);
+  }
+
+  const delay = reminderTime - Date.now();
+
+  if (delay <= 0) {
+    if (!task.reminderSent) {
+      sendTaskReminder(task);
+    }
+    return;
+  }
+
+  // Browser timers have a maximum reliable delay.
+  const timer = setTimeout(() => {
+    sendTaskReminder(task);
+  }, Math.min(delay, 2147480000));
+
+  State.reminderTimers.set(task.id, timer);
+}
+
+function sendTaskReminder(task) {
+  if (!task || task.completed || task.reminderSent) return;
+
+  task.reminderSent = true;
+  writeStorage(STORAGE.tasks, State.tasks);
+
+  createNotification(
+    "Task reminder",
+    `Reminder: ${task.name}`,
+    { type: "task" }
+  );
+
+  showBrowserNotification(
+    "NOVA task reminder",
+    task.name
+  );
+
+  recordActivity("Task reminder", task.name);
+}
+
+function restoreTaskReminders() {
+  State.tasks.forEach(task => {
+    if (task.reminderAt && !task.completed && !task.reminderSent) {
+      scheduleTaskReminder(task);
+    }
+  });
 }
 
 /* ============================================================
@@ -1530,7 +2051,7 @@ ${State.notebookContext}
 
 function createProject(name, description = "") {
   const project = {
-    id: crypto.randomUUID(),
+    id: makeId(),
     name,
     description,
     createdAt: Date.now()
@@ -1544,17 +2065,23 @@ function createProject(name, description = "") {
   return project;
 }
 
-function createTask(name, projectId = null) {
+function createTask(name, projectId = null, reminderAt = null) {
   const task = {
-    id: crypto.randomUUID(),
+    id: makeId(),
     name,
     projectId,
     completed: false,
-    createdAt: Date.now()
+    createdAt: Date.now(),
+    reminderAt: reminderAt ? Number(reminderAt) : null,
+    reminderSent: false
   };
 
   State.tasks.push(task);
   writeStorage(STORAGE.tasks, State.tasks);
+
+  if (task.reminderAt) {
+    scheduleTaskReminder(task);
+  }
 
   recordActivity("Task created", name);
 
@@ -1566,6 +2093,14 @@ function completeTask(id) {
   if (!task) return;
 
   task.completed = true;
+
+  const timer = State.reminderTimers.get(id);
+
+  if (timer) {
+    clearTimeout(timer);
+    State.reminderTimers.delete(id);
+  }
+
   writeStorage(STORAGE.tasks, State.tasks);
 
   recordActivity("Task completed", task.name);
@@ -1577,7 +2112,7 @@ function completeTask(id) {
 
 function requestApproval(action, details = "") {
   const approval = {
-    id: crypto.randomUUID(),
+    id: makeId(),
     action,
     details,
     status: "pending",
@@ -1622,6 +2157,26 @@ function setupEvents() {
   $("#notebookNavBtn")?.addEventListener("click", () => {
     switchWorkspace("notebook");
     renderNotebookSources();
+    renderNotebookChat();
+  });
+
+  $("#notificationNavBtn")?.addEventListener(
+    "click",
+    showNotificationWorkspace
+  );
+
+  $("#notificationBtn")?.addEventListener(
+    "click",
+    showNotificationWorkspace
+  );
+
+  $("#enableNotificationsBtn")?.addEventListener(
+    "click",
+    enableNotifications
+  );
+
+  $("#notificationBackBtn")?.addEventListener("click", () => {
+    switchWorkspace("chat");
   });
 
   $("#memoryNavBtn")?.addEventListener("click", showMemoryPanel);
@@ -1678,9 +2233,15 @@ function setupEvents() {
     event.target.value = "";
   });
 
-  $("#addWebSourceBtn")?.addEventListener("click", addNotebookWebSource);
+  $("#addWebSourceBtn")?.addEventListener(
+    "click",
+    addNotebookWebSource
+  );
 
-  $("#notebookSendBtn")?.addEventListener("click", sendNotebookQuestion);
+  $("#notebookSendBtn")?.addEventListener(
+    "click",
+    sendNotebookQuestion
+  );
 
   $("#notebookPrompt")?.addEventListener("keydown", event => {
     if (event.key === "Enter" && !event.shiftKey) {
@@ -1705,12 +2266,23 @@ function setupEvents() {
     generateStudyMaterial("guide");
   });
 
-  // Panel event delegation.
+  $("#markAllNotificationsReadBtn")?.addEventListener(
+    "click",
+    markAllNotificationsRead
+  );
+
+  $("#clearNotificationsBtn")?.addEventListener(
+    "click",
+    clearNotifications
+  );
+
+  // Panel and notification event delegation.
   document.addEventListener("click", async event => {
     const target = event.target;
 
     if (target.id === "saveMemoryBtn") {
       const input = $("#memoryInput");
+
       if (input?.value.trim()) {
         remember(input.value);
         showMemoryPanel();
@@ -1727,6 +2299,7 @@ function setupEvents() {
       State.memory = State.memory.filter(
         item => item.id !== target.dataset.memoryDelete
       );
+
       saveMemory();
       showMemoryPanel();
     }
@@ -1750,13 +2323,27 @@ function setupEvents() {
       deleteConversation(target.dataset.conversationDelete);
     }
 
+    if (target.dataset.sourceDelete) {
+      deleteNotebookSource(target.dataset.sourceDelete);
+    }
+
+    if (target.dataset.notificationRead) {
+      markNotificationRead(target.dataset.notificationRead);
+    }
+
+    if (target.dataset.notificationDelete) {
+      deleteNotification(target.dataset.notificationDelete);
+    }
+
     if (target.id === "signInBtn") {
       try {
         await signIn(
           $("#accountEmail").value.trim(),
           $("#accountPassword").value
         );
+
         showAccountPanel();
+
       } catch (error) {
         alert(error.message);
       }
@@ -1768,7 +2355,11 @@ function setupEvents() {
           $("#accountEmail").value.trim(),
           $("#accountPassword").value
         );
-        alert("Account registration submitted. Check your email if confirmation is required.");
+
+        alert(
+          "Account registration submitted. Check your email if confirmation is required."
+        );
+
       } catch (error) {
         alert(error.message);
       }
@@ -1778,6 +2369,7 @@ function setupEvents() {
       try {
         await signOut();
         showAccountPanel();
+
       } catch (error) {
         alert(error.message);
       }
@@ -1822,16 +2414,6 @@ function setupEvents() {
     if (target.id === "generateLabBtn") {
       generateLabContent();
     }
-
-    if (target.dataset.sourceDelete) {
-      State.notebookSources = State.notebookSources.filter(
-        source => source.id !== target.dataset.sourceDelete
-      );
-
-      saveNotebook();
-      updateNotebookContext();
-      renderNotebookSources();
-    }
   });
 }
 
@@ -1844,7 +2426,12 @@ async function startNOVA() {
 
   renderChat();
   renderNotebookSources();
+  renderNotebookChat();
   updateNotebookContext();
+
+  renderNotifications();
+  updateNotificationPermissionStatus();
+  restoreTaskReminders();
 
   setupEvents();
 
@@ -1859,7 +2446,7 @@ async function startNOVA() {
     initializeLocalAI();
   }
 
-  console.log("NOVA V22 initialized.");
+  console.log("NOVA V23 initialized.");
 }
 
 /* ============================================================
@@ -1871,18 +2458,33 @@ window.NOVA_API = {
   remember,
   forgetMemory,
   searchMemory,
+
   createProject,
   createTask,
   completeTask,
+
   requestApproval,
   resolveApproval,
+
   open3DViewer,
   switchWorkspace,
   speak,
+
+  createNotification,
+  markNotificationRead,
+  markAllNotificationsRead,
+
+  enableNotifications,
+  scheduleTaskReminder,
+
+  addNotebookWebSource,
+  addNotebookFiles,
+  sendNotebookQuestion,
+
   getState: () => State
 };
 
-window.NOVA_V22 = {
+window.NOVA_V23 = {
   version: NOVA_CONFIG.version,
   state: State,
   config: NOVA_CONFIG,
@@ -1890,14 +2492,13 @@ window.NOVA_V22 = {
 };
 
 // Backward compatibility.
-window.NOVA_V19 = window.NOVA_V22;
-window.NOVA_V18 = window.NOVA_V22;
-window.NOVA_V17 = window.NOVA_V22;
+window.NOVA_V22 = window.NOVA_V23;
+window.NOVA_V19 = window.NOVA_V23;
+window.NOVA_V18 = window.NOVA_V23;
+window.NOVA_V17 = window.NOVA_V23;
 
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", startNOVA);
 } else {
   startNOVA();
 }
-
-
