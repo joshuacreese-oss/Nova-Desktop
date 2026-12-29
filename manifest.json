@@ -1,10 +1,19 @@
+
 {
-  "name": "NOVA Desktop",
+  "id": "./",
+  "name": "NOVA AI Workstation",
   "short_name": "NOVA",
+  "description": "Your personal AI workstation for research, learning, projects and productivity.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#030914",
-  "theme_color": "#030914",
-  "description": "NOVA Personal AI Workstation"
+  "theme_color": "#050b16",
+  "categories": [
+    "productivity",
+    "education",
+    "utilities"
+  ],
+  "prefer_related_applications": false
 }
